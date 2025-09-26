@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Agricultural Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Agricultural Dashboard</h1>
+            <p>Real-time Field Monitoring & AI Recommendations</p>
+        </header>
+        
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/results">Results</a>
+        </nav>
+        
+        <div class="dashboard">
+            <!-- Field Selection -->
+            <div class="control-panel">
+                <h3>Select Field for Analysis</h3>
+                <select id="fieldSelector">
+                    <option value="Field_1">Field_1</option>
+                    <option value="Field_2">Field_2</option>
+                    <option value="Field_3">Field_3</option>
+                    <option value="Field_4">Field_4</option>
+                    <option value="Field_5">Field_5</option>
+                </select>
+                <button onclick="analyzeField()" class="btn">Analyze Field</button>
+            </div>
+        
+            <!-- Current Conditions -->
+            <div class="section">
+                <h3> Current Field Conditions</h3>
+                <div id="currentConditions" class="conditions-grid">
+                    <p>Loading field data...</p>
+                </div>
+            </div>
+            
+            <!-- Predictions -->
+            <div class="section">
+                <h3> AI Predictions</h3>
+                <div id="predictions" class="predictions-grid">
+                    <p>Select a field and click "Analyze Field" to see predictions</p>
+                </div>
+            </div>
+            
+            <!-- Recommendations -->
+            <div class="section">
+                <h3> Optimization Recommendations</h3>
+                <div id="recommendations">
+                    <p>Select a field and click "Analyze Field" to see recommendations</p>
+                </div>
+            </div>
+            
+            <!-- Metrics -->
+            <div class="section">
+                <h3>📊 Performance Metrics</h3>
+                <div id="metrics">
+                    <p>Select a field and click "Analyze Field" to see metrics</p>
+                </div>
+            </div>
+            
+            <!-- Model Comparison -->
+            <div class="section">
+                <h3> Model Comparison</h3>
+                <div id="comparisonChart">
+                    <p>Loading comparison chart...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

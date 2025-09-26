@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - Agricultural Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Analysis Results</h1>
+            <p>Detailed Field Analysis & Recommendations</p>
+        </header>
+        
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/results" class="active">Results</a>
+        </nav>
+        
+        <div class="results-container">
+            <!-- Field Summary -->
+            <div class="section">
+                <h3>🎯 Field Analysis Summary</h3>
+                <div id="fieldSummary" class="summary-grid">
+                    <div class="summary-card">
+                        <h4>Selected Field</h4>
+                        <p id="selectedField">Loading...</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Analysis Date</h4>
+                        <p id="analysisDate">{{ current_date }}</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Model Used</h4>
+                        <p>Random Forest</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Overall Score</h4>
+                        <p id="overallScore">Loading...</p>
+                    </div>
+                </div>
+                
+                <!-- Current Conditions Display -->
+                <div id="currentConditionsDisplay" class="current-conditions">
+                    <h4>🌡️ Current Field Conditions</h4>
+                    <div class="conditions-grid" id="conditionsGrid">
+                        <p>Loading current conditions...</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Detailed Predictions -->
+<div class="section">
+    <h3>🔍 AI Predictions Analysis</h3>
+    <div class="predictions-detailed">
+        <div class="prediction-category">
+            <h4>🌾 Yield Potential</h4>
+            <div class="progress-bar">
+                <div class="progress-fill" id="yieldProgress" style="width: 0%; background: #2ecc71;"></div>
+                <span class="progress-value" id="yieldValue">0/10</span>
+            </div>
+            <p>Confidence: <span id="yieldConfidence">Loading...</span></p>
+            <div class="risk-assessment" id="yieldAssessment">
+                <small>Assessment: Calculating...</small>
+            </div>
+        </div>
+        
+        <div class="prediction-category">
+            <h4>🐛 Pest Risk Assessment</h4>
+            <div class="progress-bar">
+                <div class="progress-fill" id="pestProgress" style="width: 0%; background: #e74c3c;"></div>
+                <span class="progress-value" id="pestValue">0%</span>
+            </div>
+            <p>Risk Level: <span id="pestRiskLevel">Loading...</span></p>
+            <div class="risk-assessment" id="pestAssessment">
+                <small>Assessment: Calculating...</small>
+            </div>
+        </div>
+        
+        <div class="prediction-category">
+            <h4> Disease Risk Assessment</h4>
+            <div class="progress-bar">
+                <div class="progress-fill" id="diseaseProgress" style="width: 0%; background: #f39c12;"></div>
+                <span class="progress-value" id="diseaseValue">0%</span>
+            </div>
+            <p>Risk Level: <span id="diseaseRiskLevel">Loading...</span></p>
+            <div class="risk-assessment" id="diseaseAssessment">
+                <small>Assessment: Calculating...</small>
+            </div>
+        </div>
+    </div>
+</div>
+            <!-- Optimization Results -->
+            <div class="section">
+                <h3>⚡ Optimization Results</h3>
+                <div id="optimizationResults">
+                    <div class="optimization-header">
+                        <h4>Recommended Strategies</h4>
+                        <p>Sorted by overall score (higher is better)</p>
+                    </div>
+                    <div class="optimization-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Strategy</th>
+                                    <th>Water (ml)</th>
+                                    <th>Fertilizer (kg)</th>
+                                    <th>Expected Yield</th>
+                                    <th>Total Risk</th>
+                                    <th>Score</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="strategyTable">
+                                <tr>
+                                    <td colspan="8" style="text-align: center;">Loading recommendations...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Performance Metrics -->
+            <div class="section">
+                <h3>📈 Model Performance Metrics</h3>
+                <div class="metrics-display">
+                    <div class="metrics-grid" id="metricsGrid">
+                        <div class="metric-card">
+                            <h5>MAE</h5>
+                            <div class="metric-value" id="maeValue">Loading...</div>
+                            <small>Mean Absolute Error</small>
+                        </div>
+                        <div class="metric-card">
+                            <h5>RMSE</h5>
+                            <div class="metric-value" id="rmseValue">Loading...</div>
+                            <small>Root Mean Square Error</small>
+                        </div>
+                        <div class="metric-card">
+                            <h5>R² Score</h5>
+                            <div class="metric-value" id="r2Value">Loading...</div>
+                            <small>Accuracy Measure</small>
+                        </div>
+                        <div class="metric-card">
+                            <h5>MAPE</h5>
+                            <div class="metric-value" id="mapeValue">Loading...</div>
+                            <small>Mean Absolute Percentage Error</small>
+                        </div>
+                        <div class="metric-card">
+                            <h5>Accuracy</h5>
+                            <div class="metric-value" id="accuracyValue">Loading...</div>
+                            <small>Overall Accuracy</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="metrics-charts">
+                    <div id="metricsChart"></div>
+                </div>
+            </div>
+            
+            
+            <!-- Recommendations -->
+            <div class="section">
+                <h3> Actionable Recommendations</h3>
+                <div id="actionRecommendations" class="recommendations-list">
+                    <div class="recommendation-item">
+                        <div class="loading-recommendations">
+                            <h4>Generating personalized recommendations...</h4>
+                            <p>Analyzing field data and risk factors</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Risk Analysis -->
+            <div class="section">
+                <h3> Risk Analysis & Alerts</h3>
+                <div id="riskAlerts" class="alerts-container">
+                    <div class="alert-loading">
+                        <p>Analyzing potential risks and generating alerts...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Export Options -->
+            <div class="section">
+                <h3>📤 Export Results</h3>
+                <div class="export-options">
+                    <button class="btn" onclick="exportPDF()"> Export as PDF Report</button>
+                    <button class="btn" onclick="exportCSV()"> Export Data as CSV</button>
+                    <button class="btn" onclick="saveDashboard()"> Save Analysis</button>
+                    <button class="btn btn-secondary" onclick="goToDashboard()">↶ Back to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='results.js') }}"></script>
+</body>
+</html>
