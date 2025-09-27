@@ -2,9 +2,12 @@
 document.addEventListener('DOMContentLoaded', function() {
     updateCurrentConditions();
     initializeFieldSelector();
+    // Ensure the comparison chart renders (falls back to sample data if backend route missing)
+    updateComparisonChart();
 });
 
 let fieldData = {};
+let editModalEl = null;
 
 async function initializeFieldSelector() {
     try {
@@ -43,11 +46,12 @@ function updateCurrentConditions() {
         html += `
             <div class="condition-card">
                 <h4>${fieldId}</h4>
-                <p> Temp: ${data.temperature}°C</p>
-                <p> Humidity: ${data.humidity}%</p>
-                <p> Soil Moisture: ${data.soil_moisture}%</p>
-                <p> Nutrients: ${data.soil_nutrients}%</p>
+                <p> Temp: ${Number(data.temperature).toFixed(2)}°C</p>
+                <p> Humidity: ${Number(data.humidity).toFixed(2)}%</p>
+                <p> Soil Moisture: ${Number(data.soil_moisture).toFixed(2)}%</p>
+                <p> Nutrients: ${Number(data.soil_nutrients).toFixed(2)}%</p>
                 <p> Status: <strong>${status}</strong></p>
+                <button class="btn btn-small" onclick="openEditModal('${fieldId}')">Edit</button>
             </div>
         `;
     }
@@ -230,10 +234,14 @@ async function updateComparisonChart() {
             title: 'Model Performance Comparison',
             barmode: 'group',
             xaxis: { title: 'Models' },
-            yaxis: { title: 'Metric Values' }
+            yaxis: { title: 'Metric Values' },
+            height: 420,
+            margin: { l: 60, r: 30, t: 60, b: 60 }
         };
         
-        Plotly.newPlot('comparisonChart', traces, layout);
+        const container = document.getElementById('comparisonChart');
+        if (container) container.innerHTML = '';
+        Plotly.newPlot('comparisonChart', traces, layout, { responsive: true, displayModeBar: false });
     } catch (error) {
         console.error('Error loading comparison chart:', error);
         displaySampleComparisonChart();
@@ -308,8 +316,108 @@ function displaySampleComparisonChart() {
     
     const layout = {
         title: 'Model Performance Comparison',
-        barmode: 'group'
+        barmode: 'group',
+        height: 420,
+        margin: { l: 60, r: 30, t: 60, b: 60 }
     };
-    
-    Plotly.newPlot('comparisonChart', traces, layout);
+    const container = document.getElementById('comparisonChart');
+    if (container) container.innerHTML = '';
+    Plotly.newPlot('comparisonChart', traces, layout, { responsive: true, displayModeBar: false });
+}
+
+// ------- Edit modal & update flow -------
+function openEditModal(fieldId) {
+    // Prepare modal element
+    if (!editModalEl) editModalEl = document.getElementById('editModal');
+    const data = fieldData[fieldId] || {};
+
+    document.getElementById('editFieldId').value = fieldId;
+    document.getElementById('editTemperature').value = data.temperature ?? '';
+    document.getElementById('editHumidity').value = data.humidity ?? '';
+    document.getElementById('editMoisture').value = data.soil_moisture ?? '';
+    document.getElementById('editNutrients').value = data.soil_nutrients ?? '';
+    document.getElementById('editRainfall').value = data.rainfall ?? 0;
+
+    editModalEl.style.display = 'flex';
+}
+
+function closeEditModal() {
+    if (!editModalEl) editModalEl = document.getElementById('editModal');
+    editModalEl.style.display = 'none';
+}
+
+async function submitFieldEdit(e) {
+    e.preventDefault();
+    const fieldId = document.getElementById('editFieldId').value;
+
+    const payload = {
+        field_id: fieldId,
+        temperature: parseFloat(document.getElementById('editTemperature').value),
+        humidity: parseFloat(document.getElementById('editHumidity').value),
+        soil_moisture: parseFloat(document.getElementById('editMoisture').value),
+        soil_nutrients: parseFloat(document.getElementById('editNutrients').value),
+        rainfall: parseFloat(document.getElementById('editRainfall').value || '0')
+    };
+
+    try {
+        const resp = await fetch('/update_field', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error('Failed to update field');
+        const data = await resp.json();
+
+        // Update local cache and UI
+        fieldData[fieldId] = data.updated_conditions;
+        updateCurrentConditions();
+
+        // Also update the predictions/recommendations sections immediately
+        displayPredictions(data.predictions);
+        displayRecommendations(data.recommendations);
+
+        // After saving custom values, compute metrics via analyze (uses historical actuals)
+        let metricsData = null;
+        try {
+            const metricsResp = await fetch(`/analyze/${fieldId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+            if (metricsResp.ok) {
+                metricsData = await metricsResp.json();
+                if (metricsData && metricsData.metrics) {
+                    displayMetrics(metricsData.metrics, metricsData.comparison);
+                }
+            }
+        } catch (e) {
+            console.warn('Could not refresh metrics after edit:', e);
+        }
+
+        // Persist the latest analysis so Results page shows THIS field
+        try {
+            const latest = {
+                field_id: fieldId,
+                predictions: data.predictions,
+                recommendations: data.recommendations,
+                metrics: metricsData?.metrics || null,
+                comparison: metricsData?.comparison || null,
+                current_conditions: data.updated_conditions
+            };
+            localStorage.setItem('latestAnalysisResult', JSON.stringify(latest));
+        } catch (e) {
+            console.warn('Could not store latestAnalysisResult:', e);
+        }
+
+        // Update/refresh model comparison chart
+        updateComparisonChart();
+
+        // Ensure selector reflects the edited field so user can continue analysis
+        const selector = document.getElementById('fieldSelector');
+        if (selector) selector.value = fieldId;
+
+        // Show "View Results" button to navigate directly
+        showViewResultsButton();
+
+        closeEditModal();
+    } catch (err) {
+        console.error(err);
+        alert('Error saving changes: ' + err.message);
+    }
 }

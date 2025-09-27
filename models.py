@@ -80,31 +80,77 @@ class SimpleAgricultureModel:
 
 class SimpleOptimizer:
     """
-    This class can remain the same as you had it.
-    It provides recommendations based on the model's predictions.
+    Condition-aware optimizer that uses both predictions and current field
+    conditions to generate actionable, farmer-friendly recommendations.
     """
     def optimize(self, predictions, current_resources):
         yield_pred, pest_risk, disease_risk = predictions
-        
-        # Simplified logic for recommendations
-        if pest_risk > 60 or disease_risk > 60:
-            # High risk: focus on mitigation
-            recommendation = {
-                'water_ml': 30, 'fertilizer_kg': 15,
-                'action': 'High-risk detected. Apply targeted pesticide and fungicide. Monitor closely.'
-            }
-        elif yield_pred < 5.5:
-            # Low yield: focus on boosting growth
-            recommendation = {
-                'water_ml': 40, 'fertilizer_kg': 25,
-                'action': 'Low yield potential. Apply nutrient-rich fertilizer and ensure consistent watering.'
-            }
+
+        # Pull current conditions if provided
+        current_resources = current_resources or {}
+        temp = float(current_resources.get('temperature', 25))
+        humidity = float(current_resources.get('humidity', 65))
+        moisture = float(current_resources.get('soil_moisture', 55))
+        nutrients = float(current_resources.get('soil_nutrients', 60))
+        status = current_resources.get('status', '')
+
+        # Base water/fertilizer tuned from conditions
+        # Water guidance from soil moisture
+        if moisture < 30:
+            water_ml = 60
+        elif moisture < 45:
+            water_ml = 45
+        elif moisture > 75:
+            water_ml = 10
+        elif moisture > 65:
+            water_ml = 20
         else:
-            # Good conditions: maintain health
-            recommendation = {
-                'water_ml': 35, 'fertilizer_kg': 10,
-                'action': 'Field is in good condition. Continue standard maintenance and monitoring.'
-            }
-            
-        # Returning a list of recommendations for consistency with the frontend
+            water_ml = 35
+
+        # Fertilizer guidance from nutrients
+        if nutrients < 45:
+            fertilizer_kg = 25
+        elif nutrients < 55:
+            fertilizer_kg = 18
+        elif nutrients > 75:
+            fertilizer_kg = 8
+        else:
+            fertilizer_kg = 10
+
+        # Action text derived from predictions first
+        if pest_risk > 60 or disease_risk > 60:
+            action = 'High risks detected. Apply targeted pesticide and fungicide. Increase scouting frequency.'
+        elif yield_pred < 5.5:
+            action = 'Low yield potential. Improve nutrition and irrigation to boost growth.'
+        else:
+            action = 'Field is in good condition. Continue standard maintenance and monitoring.'
+
+        # If field status indicates problems, align message with status
+        reasons = []
+        if temp < 15:
+            reasons.append('low temperature')
+        if temp > 32:
+            reasons.append('high temperature')
+        if humidity > 85:
+            reasons.append('high humidity')
+        if moisture < 30:
+            reasons.append('low soil moisture')
+        if moisture > 75:
+            reasons.append('high soil moisture')
+
+        if status == 'Needs Attention' or reasons:
+            # If not already in high-risk branch, emphasize attention
+            if not (pest_risk > 60 or disease_risk > 60):
+                if reasons:
+                    action = 'Field needs attention due to ' + ', '.join(reasons) + '. Adjust irrigation and nutrients accordingly.'
+                else:
+                    action = 'Field needs attention. Adjust irrigation and nutrients accordingly.'
+
+        recommendation = {
+            'water_ml': water_ml,
+            'fertilizer_kg': fertilizer_kg,
+            'action': action
+        }
+
+        # Return list for frontend compatibility
         return [recommendation]

@@ -41,6 +41,25 @@
                     <p>Loading field data...</p>
                 </div>
             </div>
+
+            <!-- Edit Modal -->
+            <div id="editModal" class="modal" style="display:none;">
+                <div class="modal-content">
+                    <span class="close" onclick="closeEditModal()">&times;</span>
+                    <h3>Edit Field Conditions</h3>
+                    <form id="editForm" onsubmit="return submitFieldEdit(event)">
+                        <input type="hidden" id="editFieldId">
+                        <div class="form-grid">
+                            <label>Temperature (°C)<input type="number" step="0.01" id="editTemperature" required></label>
+                            <label>Humidity (%)<input type="number" step="0.01" id="editHumidity" required></label>
+                            <label>Soil Moisture (%)<input type="number" step="0.01" id="editMoisture" required></label>
+                            <label>Soil Nutrients (%)<input type="number" step="0.01" id="editNutrients" required></label>
+                            <label>Rainfall (mm)<input type="number" step="0.01" id="editRainfall" required></label>
+                        </div>
+                        <button type="submit" class="btn">Save and Predict</button>
+                    </form>
+                </div>
+            </div>
             
             <!-- Predictions -->
             <div class="section">
